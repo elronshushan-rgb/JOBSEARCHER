@@ -15,9 +15,11 @@ from app.db.models import JobMark, Search
 from app.db.session import DbSession
 from app.errors import AppError
 from app.llm.client import LLM, get_llm_optional
-from app.pipeline.search import execute_search, filters_from_profile, linkedin_links
+from app.pipeline.search import execute_search, filters_from_profile
 from app.schemas.profile import CandidateProfile
 from app.settings import get_settings
+from app.sources.registry import enabled_search_links, load_config
+from app.sources.search_links import build_search_links
 
 router = APIRouter(tags=["search"])
 
@@ -58,7 +60,7 @@ class SearchOut(BaseModel):
     total_found: int
     cleanup: dict[str, int]
     sources: list[dict[str, Any]]
-    linkedin_links: list[dict[str, str]]
+    search_links: list[dict[str, str]]
     jobs: list[JobOut]
 
 
@@ -88,7 +90,7 @@ def _out(search: Search, session: Session) -> SearchOut:
         id=search.id, status=search.status, error_code=search.error_code,
         created_at=search.created_at, finished_at=search.finished_at,
         ranking_status=search.ranking_status, ranking_error=search.ranking_error,
-        total_found=search.total_found, cleanup=search.cleanup or {}, sources=search.source_status, linkedin_links=search.linkedin_links, jobs=jobs,
+        total_found=search.total_found, cleanup=search.cleanup or {}, sources=search.source_status, search_links=search.search_links, jobs=jobs,
     )
 
 
@@ -104,7 +106,9 @@ def start_search(
         params={"filters": filters_from_profile(profile, settings).model_dump(mode="json"),
                 "roles": [r.model_dump() for r in profile.roles],
                 "locations": profile.preferences.locations},
-        linkedin_links=linkedin_links(profile, settings),
+        search_links=build_search_links(
+            profile, enabled_search_links(load_config(settings.sources_config_path)), settings.max_job_age_days
+        ),
     )
     session.add(search)
     session.commit()

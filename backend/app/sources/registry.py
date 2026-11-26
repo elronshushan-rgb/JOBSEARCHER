@@ -21,7 +21,7 @@ SourceFactory = Callable[[Settings, SourceHttpConfig, dict[str, Any]], JobSource
 _FACTORIES: dict[str, SourceFactory] = {}
 _DISCOVERED = False
 
-# Entries in sources.yaml that are not JobSource adapters.
+# Entries under `sources:` that are not JobSource adapters (kept for old configs).
 NON_ADAPTER_ENTRIES = {"linkedin_link"}
 
 
@@ -41,7 +41,7 @@ def _discover() -> None:
     import app.sources as pkg
 
     for mod in pkgutil.iter_modules(pkg.__path__):
-        if mod.name not in {"base", "http", "registry", "linkedin_link"}:
+        if mod.name not in {"base", "http", "registry", "search_links", "locations"}:
             importlib.import_module(f"app.sources.{mod.name}")
     _DISCOVERED = True
 
@@ -72,6 +72,10 @@ def http_config_for(config: dict[str, Any], name: str) -> SourceHttpConfig:
         max_retries=int(merged.get("max_retries", 3)),
         requests_per_minute=int(merged.get("requests_per_minute", 30)),
     )
+
+
+def enabled_search_links(config: dict[str, Any]) -> set[str]:
+    return {name for name, on in (config.get("search_links") or {}).items() if on}
 
 
 def build_enabled_sources(settings: Settings, config: dict[str, Any] | None = None) -> list[JobSource]:

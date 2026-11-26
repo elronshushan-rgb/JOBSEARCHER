@@ -45,8 +45,6 @@ class Settings(BaseSettings):
     # Source credentials.
     jsearch_api_key: str = ""  # direct OpenWeb Ninja key (preferred over RapidAPI if both set)
     rapidapi_key: str = ""
-    adzuna_app_id: str = ""
-    adzuna_app_key: str = ""
 
     # Server.
     frontend_origin: str = "http://localhost:5173"

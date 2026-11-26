@@ -26,14 +26,12 @@ from app.pipeline.prefilter import top_jobs
 from app.schemas.profile import CandidateProfile
 from app.settings import Settings, get_settings
 from app.sources.base import Job, JobSource, SearchFilters, SourceError, SourceNotConfigured
-from app.sources.linkedin_link import linkedin_search_url
 from app.sources.registry import build_enabled_sources
 
 logger = logging.getLogger(__name__)
 
 # Locations searched when the user chose none.
 DEFAULT_LOCATIONS: list[str | None] = [None]
-MAX_LINKEDIN_LINKS = 5
 
 SourceState = Literal["ok", "partial", "failed", "not_configured"]
 
@@ -76,15 +74,6 @@ def plan_calls(profile: CandidateProfile, source: JobSource) -> list[tuple[str, 
     locations: list[str | None] = list(profile.preferences.locations) or DEFAULT_LOCATIONS
     calls = [(q, loc) for q in queries_for(profile, source) for loc in locations]
     return calls[: source.max_calls_per_search]
-
-
-def linkedin_links(profile: CandidateProfile, settings: Settings) -> list[dict[str, str]]:
-    location = profile.preferences.locations[0] if profile.preferences.locations else None
-    return [
-        {"label": role.title_en,
-         "url": linkedin_search_url(role.title_en, location, profile.preferences.work_modes, settings.max_job_age_days)}
-        for role in profile.roles[:MAX_LINKEDIN_LINKS]
-    ]
 
 
 async def run_source(source: JobSource, calls: list[tuple[str, str | None]],

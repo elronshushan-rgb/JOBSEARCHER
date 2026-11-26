@@ -21,10 +21,18 @@ No RSS/Atom feeds were advertised on the Drushim or JobMaster homepages.
   for Jobs aggregation via an official API): the job card then shows e.g.
   "מקור: JSearch, דרך AllJobs".
 
-## Options for the owner to decide
-1. Leave them out (current state).
-2. Add **search links** (like LinkedIn): the app builds a ready search URL that the user
-   opens in their own browser. No fetching or storing of their content. This needs each
-   site's public search-URL format, which would be checked manually first.
-3. Contact the boards for a partner/API agreement (JobMaster's terms allow use with written
-   consent).
+## Decision (2026-11-26): search links
+The owner chose **search links**: the app builds a ready search URL that the user opens in
+their own browser. Nothing is fetched or stored from these sites
+(`backend/app/sources/search_links.py`, toggled under `search_links:` in
+`config/sources.yaml`). URL formats come from each site's own published data:
+
+| Site | Format | Where it was published |
+|---|---|---|
+| JobMaster | `https://www.jobmaster.co.il/jobs/?q={term}&l=` | schema.org `SearchAction.urlTemplate` on its homepage |
+| Drushim | `https://www.drushim.co.il/jobs/?searchterm={term}` | keyword URLs in its sitemap (`drushimsitemapwhatwhere.xml.gz`) |
+| AllJobs | — | could not be verified (bot protection), so **no link** is generated |
+
+Hebrew role titles are used without gendered slash forms ("מפתח/ת Backend" → "מפתח Backend").
+Drushim links are keyword-only: its location filter uses undocumented internal area ids.
+A partner/API agreement with the boards remains an option for the future.

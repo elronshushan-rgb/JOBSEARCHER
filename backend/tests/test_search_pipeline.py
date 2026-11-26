@@ -5,7 +5,6 @@ from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import ClassVar
-from urllib.parse import parse_qs, urlparse
 
 import pytest
 from fastapi.testclient import TestClient
@@ -22,7 +21,6 @@ from app.sources.base import (
     SourceError,
     SourceNotConfigured,
 )
-from app.sources.linkedin_link import linkedin_search_url
 from app.sources.registry import build_enabled_sources, register_source
 from tests.fakes import SAMPLE_PROFILE, FakeLLM
 
@@ -170,20 +168,17 @@ def test_cache_expiry(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     assert len(second.calls) == len(first.calls)  # expired immediately, fetched again
 
 
-def test_linkedin_links_are_generated_not_fetched(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_search_links_are_generated_not_fetched(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     _use_sources(monkeypatch, [])
     body = api.get(f"/api/search/{api.post('/api/search').json()['id']}").json()
     assert body["status"] == "done" and body["jobs"] == [] and body["sources"] == []
-    links = body["linkedin_links"]
-    assert [l["label"] for l in links] == ["Full Stack Developer", "Backend Engineer", "Team Lead"]
-    assert all(l["url"].startswith("https://www.linkedin.com/jobs/search/?") for l in links)
-
-
-def test_linkedin_url_params() -> None:
-    q = parse_qs(urlparse(linkedin_search_url("Data Engineer", "חיפה", ["remote", "hybrid"], 30)).query)
-    assert q == {"keywords": ["Data Engineer"], "location": ["Haifa"], "f_WT": ["2,3"], "f_TPR": ["r2592000"]}
-    q = parse_qs(urlparse(linkedin_search_url("QA", None, ["remote", "hybrid", "onsite"])).query)
-    assert q == {"keywords": ["QA"], "location": ["Israel"]}  # all modes = no filter
+    by_site: dict[str, list[dict[str, str]]] = {}
+    for link in body["search_links"]:
+        by_site.setdefault(link["site"], []).append(link)
+    assert set(by_site) == {"linkedin", "jobmaster", "drushim"}
+    assert [l["label"] for l in by_site["linkedin"]] == ["Full Stack Developer", "Backend Engineer", "Team Lead"]
+    assert [l["label"] for l in by_site["drushim"]] == ["מפתח Full Stack", "מפתח Backend", "ראש צוות פיתוח"]
+    assert by_site["jobmaster"][0]["site_name"] == "JobMaster"
 
 
 def test_search_failure_is_recorded_not_raised(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:

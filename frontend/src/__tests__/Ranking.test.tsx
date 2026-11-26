@@ -29,7 +29,7 @@ const search = (over: Partial<SearchResponse> = {}): SearchResponse => ({
     { source: 'jsearch', display_name: 'JSearch', status: 'ok', job_count: 3, cached_calls: 0, failed_calls: 0 },
     { source: 'adzuna', display_name: 'Adzuna', status: 'ok', job_count: 1, cached_calls: 0, failed_calls: 0 },
   ],
-  linkedin_links: [], jobs: JOBS, ...over,
+  search_links: [], jobs: JOBS, ...over,
 });
 
 const jsonRes = (b: unknown, status = 200) =>

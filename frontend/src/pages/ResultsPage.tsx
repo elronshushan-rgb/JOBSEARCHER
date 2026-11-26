@@ -8,6 +8,7 @@ import Spinner from '../components/Spinner';
 import JobCard from '../components/JobCard';
 import SourceNotices from '../components/SourceNotices';
 import RankingNotice from '../components/RankingNotice';
+import SearchLinks from '../components/SearchLinks';
 import FiltersBar from '../components/FiltersBar';
 import { applyFilters, DEFAULT_FILTERS, type ResultFilters } from '../utils/filters';
 
@@ -166,22 +167,7 @@ export default function ResultsPage() {
         )}
       </div>
       {body}
-      {data && data.linkedin_links.length > 0 && !running && (
-        <section className="stack-sm">
-          <h3>{t('results.linkedinHeading')}</h3>
-          <p className="muted small">{t('results.linkedinHint')}</p>
-          <ul className="link-list">
-            {data.linkedin_links.map((l) => (
-              <li key={l.url}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer">
-                  <bdi>{l.label}</bdi>
-                  <span className="visually-hidden"> {t('results.opensNewTab')}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {data && data.search_links.length > 0 && !running && <SearchLinks links={data.search_links} />}
     </section>
   );
 }

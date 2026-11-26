@@ -21,7 +21,10 @@ const search = (over: Partial<SearchResponse> = {}): SearchResponse => ({
     { source: 'jsearch', display_name: 'JSearch', status: 'ok', job_count: 1, cached_calls: 0, failed_calls: 0 },
     { source: 'adzuna', display_name: 'Adzuna', status: 'failed', job_count: 0, cached_calls: 0, failed_calls: 2 },
   ],
-  linkedin_links: [{ label: 'Backend Engineer', url: 'https://www.linkedin.com/jobs/search/?keywords=Backend+Engineer' }],
+  search_links: [
+    { site: 'linkedin', site_name: 'LinkedIn', label: 'Backend Engineer', url: 'https://www.linkedin.com/jobs/search/?keywords=Backend+Engineer' },
+    { site: 'drushim', site_name: 'Drushim', label: 'מפתח Backend', url: 'https://www.drushim.co.il/jobs/?searchterm=x' },
+  ],
   jobs: [job],
   ...over,
 });
@@ -35,7 +38,7 @@ function mockFetch(handler: (url: string, init?: RequestInit) => Response) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('ResultsPage', () => {
-  it('shows latest results with Hebrew source-failure notice and LinkedIn links', async () => {
+  it('shows latest results with Hebrew source-failure notice and search links', async () => {
     mockFetch((url) => (url === '/api/search/latest' || url === '/api/search/s1' ? jsonRes(search()) : jsonRes({}, 500)));
     renderWithProviders(<ResultsPage />);
 
@@ -48,9 +51,11 @@ describe('ResultsPage', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
 
     expect(screen.getByRole('alert')).toHaveTextContent(t('results.sourceFailed', { source: 'Adzuna' }));
-    const li = screen.getByRole('link', { name: /Backend Engineer/ , hidden: false });
-    expect(li).toBeInTheDocument();
-    expect(screen.getByText(t('results.linkedinHeading'))).toBeInTheDocument();
+    expect(screen.getByText(t('results.searchLinksHeading'))).toBeInTheDocument();
+    expect(screen.getByText(t('results.searchLinksSite', { site: 'Drushim' }))).toBeInTheDocument();
+    const drushim = screen.getByRole('link', { name: /מפתח Backend/ });
+    expect(drushim).toHaveAttribute('href', 'https://www.drushim.co.il/jobs/?searchterm=x');
+    expect(drushim).toHaveAttribute('target', '_blank');
   });
 
   it('starts a search and polls until done', async () => {

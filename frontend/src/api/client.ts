@@ -133,7 +133,7 @@ export interface SearchResponse {
   total_found: number;
   cleanup: Partial<Record<'fetched' | 'duplicates' | 'stale' | 'work_mode' | 'job_scope', number>>;
   sources: SourceRunInfo[];
-  linkedin_links: { label: string; url: string }[];
+  search_links: { site: string; site_name: string; label: string; url: string }[];
   jobs: JobResult[];
 }
 

@@ -75,7 +75,7 @@ class Search(Base):
     status: Mapped[str] = mapped_column(String(16), default="pending")  # pending|running|done|failed
     params: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     source_status: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
-    linkedin_links: Mapped[list[dict[str, str]]] = mapped_column(JSON, default=list)
+    search_links: Mapped[list[dict[str, str]]] = mapped_column(JSON, default=list)
     error_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
     # Stage B outcome: ok | partial | failed | skipped (Claude not configured)
     ranking_status: Mapped[str | None] = mapped_column(String(16), nullable=True)

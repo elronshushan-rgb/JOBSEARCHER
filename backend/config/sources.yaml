@@ -21,6 +21,10 @@ sources:
     language: ""
     default_location: Israel
   # adzuna: reviewed and skipped (no Israel coverage) — see docs/sources/adzuna.md
-  linkedin_link:
-    # Not a fetcher: only builds search URLs the user opens themselves.
-    enabled: true
+
+# Sites we never fetch from: the app only builds search URLs the user opens in their own
+# browser (see app/sources/search_links.py and docs/sources/).
+search_links:
+  linkedin: true
+  jobmaster: true
+  drushim: true
