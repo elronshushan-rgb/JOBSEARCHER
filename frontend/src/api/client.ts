@@ -83,6 +83,51 @@ export interface ProfileResponse {
   updated_at: string;
 }
 
+export type SearchStatus = 'pending' | 'running' | 'done' | 'failed';
+export type SourceState = 'ok' | 'partial' | 'failed' | 'not_configured';
+
+export interface SourceRunInfo {
+  source: string;
+  display_name: string;
+  status: SourceState;
+  job_count: number;
+  cached_calls: number;
+  failed_calls: number;
+}
+
+export interface JobResult {
+  id: string;
+  job_id: string;
+  fingerprint: string;
+  title: string;
+  company: string;
+  location: string;
+  description: string;
+  url: string;
+  source: string;
+  posted_date: string | null;
+  salary: string | null;
+  is_remote: boolean | null;
+  employment_type: string | null;
+  publisher: string | null;
+  score: number | null;
+  reasons: string[];
+  gaps: string[];
+  unsuitable: boolean;
+  unsuitable_reason: string | null;
+}
+
+export interface SearchResponse {
+  id: string;
+  status: SearchStatus;
+  error_code: string | null;
+  created_at: string;
+  finished_at: string | null;
+  sources: SourceRunInfo[];
+  linkedin_links: { label: string; url: string }[];
+  jobs: JobResult[];
+}
+
 const json = (body: unknown): RequestInit => ({
   method: 'PUT',
   headers: { 'Content-Type': 'application/json' },
@@ -103,6 +148,15 @@ export const api = {
   },
   generateProfile(): Promise<ProfileResponse> {
     return request<ProfileResponse>('/profile/generate', { method: 'POST' });
+  },
+  startSearch(): Promise<SearchResponse> {
+    return request<SearchResponse>('/search', { method: 'POST' });
+  },
+  getSearch(id: string): Promise<SearchResponse> {
+    return request<SearchResponse>(`/search/${encodeURIComponent(id)}`);
+  },
+  getLatestSearch(): Promise<SearchResponse> {
+    return request<SearchResponse>('/search/latest');
   },
   saveProfile(profile: CandidateProfile): Promise<ProfileResponse> {
     return request<ProfileResponse>('/profile', json(profile));

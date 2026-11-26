@@ -1,0 +1,321 @@
+{
+  "status": "OK",
+  "request_id": "4f24fa29-a883-49f9-8dca-d0fede07203c",
+  "parameters": {
+    "query": "developer jobs in chicago",
+    "page": 1,
+    "num_pages": 1,
+    "date_posted": "all",
+    "country": "us",
+    "language": "en"
+  },
+  "data": {
+    "jobs": [
+      {
+        "job_id": "woj2gE2S_6LqvmLAAAAAAA==",
+        "job_title": "Senior Developer",
+        "employer_name": "United Airlines",
+        "employer_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6DMswunk7F25_BeXSf2w8JVHG65s4lc7v5wfG&s=0",
+        "employer_website": "https://www.united.com",
+        "job_publisher": "United Airlines Jobs",
+        "job_employment_type": "Full-time",
+        "job_employment_types": [
+          "FULLTIME"
+        ],
+        "job_apply_link": "https://careers.united.com/us/en/job/WHQ00024243/Senior-Developer?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+        "job_apply_is_direct": false,
+        "apply_options": [
+          {
+            "publisher": "United Airlines Jobs",
+            "apply_link": "https://careers.united.com/us/en/job/WHQ00024243/Senior-Developer?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "Salesforce Careers",
+            "apply_link": "https://careers.salesforce.com/it/lavori/jr287763/senior-certification-developer/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "Lever",
+            "apply_link": "https://jobs.lever.co/mhnchicago/80e52262-843c-49b0-9105-6cf852144d9c?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "Indeed",
+            "apply_link": "https://www.indeed.com/viewjob?jk=ce82d408b0d72e99&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": true
+          },
+          {
+            "publisher": "Dayforce",
+            "apply_link": "https://us242.dayforcehcm.com/CandidatePortal/en-US/achn/Posting/View/15759?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "ZipRecruiter",
+            "apply_link": "https://www.ziprecruiter.com/c/United-Airlines,-Inc/Job/Senior-Developer/-in-Chicago,IL?jid=c626340837166afb&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "Built In",
+            "apply_link": "https://builtin.com/job/senior-android-developer/3519881?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "Dice",
+            "apply_link": "https://www.dice.com/job-detail/43d66eb1-9a2d-4799-87fb-8febb5c4fed6?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": true
+          }
+        ],
+        "job_description": "Description\n\nFind your future at United! We’re reinventing what our industry looks like, and what an airline can be – from the planes we fly to the people who fly them. When you join us, you’re joining a global team of 100,000+ connected by a shared passion with a wide spectrum of experience and skills to lead the way forward.\n\nAchieving our ambitions starts with supporting yours. Evolve your career and find your next opportunity. Get the care you need with industry-leading health plans and best-in-class programs to support your emotional, physical, and financial wellness. Expand your horizons",
+        "job_is_remote": false,
+        "job_posted_at": "2 days ago",
+        "job_posted_at_timestamp": 1743206400,
+        "job_posted_at_datetime_utc": "2025-03-29T00:00:00.000Z",
+        "job_location": "Chicago, IL",
+        "job_city": "Chicago",
+        "job_state": "Illinois",
+        "job_country": "US",
+        "job_latitude": 41.8781136,
+        "job_longitude": -87.6297982,
+        "job_benefits": [
+          "dental_coverage",
+          "paid_time_off",
+          "health_insurance"
+        ],
+        "job_google_link": "https://www.google.com/search?q=jobs&gl=us&hl=en&udm=8#vhid=vt%3D20/docid%3Dwoj2gE2S_6LqvmLAAAAAAA%3D%3D&vssid=jobs-detail-viewer",
+        "job_salary": null,
+        "job_min_salary": null,
+        "job_max_salary": null,
+        "job_salary_period": null,
+        "job_highlights": {
+          "Qualifications": [
+            "Bachelor's degree",
+            "Computer Science, Computer Engineering, Electrical Engineering, Management Information Systems or related field",
+            "5+ years of experience in design, development, documenting, testing, and debugging of new and existing software systems and/or applications for market sale or large-scale proprietary software for internal use in an agile environment",
+            "5+ years’ experience implementing AWS technologies (Lambda, Step Functions, CloudWatch, CloudFront, Cognito, route53, Dynamo DB, ECS, EC2, S3, RDS, API Gateway)",
+            "Experience with Cloud Automation Development Tool such as Git, Python/Bash/PowerShell Scripting",
+            "Hands-on development and proficient excellence in backend API development using Node.js Java and Python (nice to have)",
+            "Must be legally authorized to work in the United States for any employer without sponsorship",
+            "Successful completion of interview required to meet job qualification",
+            "Reliable, punctual attendance is an essential function of the position"
+          ],
+          "Benefits": [
+            "Get the care you need with industry-leading health plans and best-in-class programs to support your emotional, physical, and financial wellness",
+            "The base pay range for this role is $109,820.00 to $149,600.00",
+            "The base salary range/hourly rate listed is dependent on job-related, non-discriminatory factors such as experience, education, and skills",
+            "This position is also eligible for bonus and/or long-term incentive compensation awards",
+            "You may be eligible for the following competitive benefits: medical, dental, vision, life, accident & disability, parental leave, employee assistance program, commuter, paid holidays, paid time off, 401(k) and flight privileges"
+          ],
+          "Responsibilities": [
+            "Expand your horizons with travel across the world’s biggest route network",
+            "The Senior Software Developer will be responsible for the development of critical applications, while working with a team of developers",
+            "This role will design, develop, document, test and debug new and existing applications",
+            "Additionally, this role will build these applications with a focus on delivering cloud-based solutions",
+            "The individual will use groundbreaking technologies and enterprise grade integration software daily and will be relied upon to help take the team to the next level from a technological standpoint",
+            "Manages and participates in full development life cycle including requirements analysis and design using Agile methodologies",
+            "Hands-on development, and support of software systems as required, optimizing performance, resolving problems, and providing follow-up on all issues and solutions",
+            "Serve as technical guide on development projects",
+            "Write technical specifications based on conceptual design and stated business requirements",
+            "Support, maintain and document software functionality",
+            "Identify and evaluate new technologies for implementation",
+            "Analyze code to find causes of errors and revise programs as needed",
+            "Managers and participates in software design meetings and analyze user needs to resolve technical requirements",
+            "Collaborate & lead tech teams consisting of employees & vendor company contractors in planning and execution, serving as a technology leader",
+            "Collaborate with end user to prototype, refine, test and debug programs to meet needs",
+            "Leads the design, development, and planning for solutions and technology standards to solve complex business problems",
+            "Works with business, support, or development teams recommending system improvements",
+            "Consults across multiple United Information Technology projects and technology areas to perform fixing, problem management, root-cause analysis, and solution implementation",
+            "Serves as a resource for technology/project development review and technical assessments",
+            "Provide consultation and technical leadership in project life cycle planning",
+            "Ensures consistency and coherence to the enterprise standards and guiding principles throughout the application lifecycle"
+          ]
+        },
+        "job_onet_soc": "15113200",
+        "job_onet_job_zone": "4"
+      },
+      {
+        "job_id": "07tNOHvsJ4GTPbf5AAAAAA==",
+        "job_title": "R&D Software Engineer (C++)",
+        "employer_name": "Engtal",
+        "employer_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQoVvdOY3EM5JlY9Fok4PiiwUaFiod2-C-pZFUV&s=0",
+        "employer_website": "https://engtal.com",
+        "job_publisher": "LinkedIn",
+        "job_employment_type": "Full-time",
+        "job_employment_types": [
+          "FULLTIME"
+        ],
+        "job_apply_link": "https://www.linkedin.com/jobs/view/r-d-software-engineer-c%2B%2B-at-engtal-4192955158?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+        "job_apply_is_direct": false,
+        "apply_options": [
+          {
+            "publisher": "LinkedIn",
+            "apply_link": "https://www.linkedin.com/jobs/view/r-d-software-engineer-c%2B%2B-at-engtal-4192955158?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "Trabajo.org",
+            "apply_link": "https://us.trabajo.org/job-1898-260931e97ac00d33589e4605e4389c63?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          }
+        ],
+        "job_description": "We’re seeking a highly skilled R&D Software Engineer with deep expertise in modern C++ and a strong focus on low-latency system design. You’ll be part of a small, collaborative team developing performance-critical software for our ultra-low-latency trading infrastructure.\n\nKey Responsibilities:\n• Design and implement high-performance C++ applications used in our trading systems\n• Optimize for latency, throughput, and reliability at every layer of the stack\n• Collaborate closely with traders, researchers, and infrastructure engineers to iterate quickly on new strategies and ideas\n• Analyze perf",
+        "job_is_remote": false,
+        "job_posted_at": "11 hours ago",
+        "job_posted_at_timestamp": 1743368400,
+        "job_posted_at_datetime_utc": "2025-03-30T21:00:00.000Z",
+        "job_location": "Chicago, IL",
+        "job_city": "Chicago",
+        "job_state": "Illinois",
+        "job_country": "US",
+        "job_latitude": 41.8781136,
+        "job_longitude": -87.6297982,
+        "job_benefits": null,
+        "job_google_link": "https://www.google.com/search?q=jobs&gl=us&hl=en&udm=8#vhid=vt%3D20/docid%3D07tNOHvsJ4GTPbf5AAAAAA%3D%3D&vssid=jobs-detail-viewer",
+        "job_min_salary": 300000,
+        "job_max_salary": 450000,
+        "job_salary_period": "YEAR",
+        "job_highlights": {
+          "Qualifications": [
+            "3+ years experience coding in modern C++, with experience building ultra low-latency systems",
+            "A Bachelors degree in Computer Science (or similar) from a top rated engineering school",
+            "Experience with software development for hardware platforms",
+            "Solid understanding of systems programming: memory management, multi-threading, CPU architecture",
+            "Experience in a real-time or high-performance environment (preferably HFT, finance, or telecoms)",
+            "Familiarity with Linux, networking, and profiling tools",
+            "A passion for optimization and innovation at the lowest levels of software",
+            "Experience with FPGA, kernel bypass networking (e.g., DPDK), or custom hardware integration",
+            "Background in financial markets or trading systems"
+          ],
+          "Responsibilities": [
+            "Design and implement high-performance C++ applications used in our trading systems",
+            "Optimize for latency, throughput, and reliability at every layer of the stack",
+            "Collaborate closely with traders, researchers, and infrastructure engineers to iterate quickly on new strategies and ideas",
+            "Analyze performance bottlenecks and tune systems for nanosecond-level efficiency",
+            "Stay on top of the latest developments in hardware and software that could impact trading performance"
+          ]
+        },
+        "job_onet_soc": "15113200",
+        "job_onet_job_zone": "4"
+      },
+      {
+        "job_id": "e4ZYkxFHk1PgznhgAAAAAA==",
+        "job_title": "Developer - Information Technology",
+        "employer_name": "United Airlines",
+        "employer_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6DMswunk7F25_BeXSf2w8JVHG65s4lc7v5wfG&s=0",
+        "employer_website": "https://www.united.com",
+        "job_publisher": "United Airlines Jobs",
+        "job_employment_type": "Full-time",
+        "job_employment_types": [
+          "FULLTIME"
+        ],
+        "job_apply_link": "https://careers.united.com/us/en/job/WHQ00024903/Developer-Information-Technology?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+        "job_apply_is_direct": false,
+        "apply_options": [
+          {
+            "publisher": "United Airlines Jobs",
+            "apply_link": "https://careers.united.com/us/en/job/WHQ00024903/Developer-Information-Technology?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "ZipRecruiter",
+            "apply_link": "https://www.ziprecruiter.com/c/United-Airlines,-Inc/Job/Developer-Information-Technology/-in-Chicago,IL?jid=5f2de09c404e5f59&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "Indeed",
+            "apply_link": "https://www.indeed.com/viewjob?jk=4cb705f9888543b8&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "JSfirm.com",
+            "apply_link": "https://www.jsfirm.com/Other/Developer+-+Information+Technology/Chicago-Illinois/jobID_1446507?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "Glassdoor",
+            "apply_link": "https://www.glassdoor.com/job-listing/developer-information-technology-united-airlines-JV_IC1128808_KO0,32_KE33,48.htm?jl=1009665146861&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "LinkedIn",
+            "apply_link": "https://www.linkedin.com/jobs/view/developer-information-technology-at-united-airlines-4179146970?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "Teal",
+            "apply_link": "https://www.tealhq.com/job/developer-information-technology_ad01c806-69f8-4910-8a5f-5e0f4991f119?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          },
+          {
+            "publisher": "Hispanic Alliance For Career Enhancement",
+            "apply_link": "https://jobs.haceonline.org/job/developer-information-technology/77194341/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic",
+            "is_direct": false
+          }
+        ],
+        "job_description": "Description\n\nFind your future at United! We’re reinventing what our industry looks like, and what an airline can be – from the planes we fly to the people who fly them. When you join us, you’re joining a global team of 100,000+ connected by a shared passion with a wide spectrum of experience and skills to lead the way forward.\n\nAchieving our ambitions starts with supporting yours. Evolve your career and find your next opportunity. Get the care you need with industry-leading health plans and best-in-class programs to support your emotional, physical, and financial wellness. Expand your horizons",
+        "job_is_remote": false,
+        "job_posted_at": "1 day ago",
+        "job_posted_at_timestamp": 1743292800,
+        "job_posted_at_datetime_utc": "2025-03-30T00:00:00.000Z",
+        "job_location": "Chicago, IL",
+        "job_city": "Chicago",
+        "job_state": "Illinois",
+        "job_country": "US",
+        "job_latitude": 41.8781136,
+        "job_longitude": -87.6297982,
+        "job_benefits": [
+          "dental_coverage",
+          "paid_time_off",
+          "health_insurance"
+        ],
+        "job_google_link": "https://www.google.com/search?q=jobs&gl=us&hl=en&udm=8#vhid=vt%3D20/docid%3De4ZYkxFHk1PgznhgAAAAAA%3D%3D&vssid=jobs-detail-viewer",
+        "job_salary": null,
+        "job_min_salary": null,
+        "job_max_salary": null,
+        "job_salary_period": null,
+        "job_highlights": {
+          "Qualifications": [
+            "Bachelor's degree in Computer Science, Computer Engineering, Electrical Engineering, Management Information Systems or related field",
+            "3-5 years of experience in design, development, documenting, testing, and debugging of new and existing software systems and/or applications for market sale or large-scale proprietary software for internal use in an agile environment",
+            "Strong knowledge of Microsoft .NET Framework, Microsoft .NET Core, SQL, T-SQL, NoSQL and Design Patterns",
+            "Experience implementing AWS technologies (Lambda, Step Functions, CloudWatch, CloudFront, Cognito, route53, Dynamo DB, ECS, EC2, S3, RDS, API Gateway)",
+            "Previous history working in an enterprise environment with experience in DevOps and CI/CD principles",
+            "Experience with Cloud Automation Development Tool such as Git, Python/Bash/PowerShell Scripting",
+            "Hands-on development and proficient excellence in backend API development",
+            "Excellent knowledge of Object-Oriented systems design and Application Development",
+            "Must be legally authorized to work in the United States for any employer without sponsorship",
+            "Successful completion of interview required to meet job qualification",
+            "Reliable, punctual attendance is an essential function of the position"
+          ],
+          "Benefits": [
+            "Get the care you need with industry-leading health plans and best-in-class programs to support your emotional, physical, and financial wellness",
+            "The base pay range for this role is $87,780.00 to $119,680.00",
+            "The base salary range/hourly rate listed is dependent on job-related, non-discriminatory factors such as experience, education, and skills",
+            "This position is also eligible for bonus and/or long-term incentive compensation awards",
+            "You may be eligible for the following competitive benefits: medical, dental, vision, life, accident & disability, parental leave, employee assistance program, commuter, paid holidays, paid time off, 401(k) and flight privileges"
+          ],
+          "Responsibilities": [
+            "Expand your horizons with travel across the world’s biggest route network",
+            "The Developer plays an important role in creating and maintaining the strategic partnership between business needs and technology delivery",
+            "The Developer's role is to plan, design, develop and launch efficient systems and solutions in support of core organizational functions",
+            "This individual will utilize effective communication, analytical, and problem-solving skills to help identify, communicate / resolve issues, opportunities, or problems to maximize the benefit of IT and Business investments",
+            "The Developer is experienced and self - sufficient in performing their responsibilities requiring little supervision, but general guidance and direction",
+            "Assist in design, develop and modify software applications/systems",
+            "Collaborates with cross-functional teams to understand business requirements and deliver solutions",
+            "Provides support to the software development leads (Ex: Senior Developer)",
+            "Works on one or more moderate to complex projects",
+            "Applies security code best practices throughout development cycle",
+            "Contributes to software documentation and user manuals",
+            "Complete comprehensive unit testing on all developed/enhanced software and supports deployment of software applications",
+            "Participates in code reviews to ensure code adheres to standards",
+            "Support and troubleshoot software systems as required, optimizing performance, resolving problems, and providing follow-up on all issues and solutions",
+            "Stays up to date on the latest industry trends and technology"
+          ]
+        },
+        "job_onet_soc": "15113200",
+        "job_onet_job_zone": "4"
+      }
+    ],
+    "cursor": "eyJwYWdlIjoyfQ=="
+  }
+}

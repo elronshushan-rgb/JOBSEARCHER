@@ -31,7 +31,7 @@ export default function ProfilePage() {
     mutationFn: (args: { profile: CandidateProfile; thenSearch: boolean }) => api.saveProfile(args.profile),
     onSuccess: (data, args) => {
       qc.setQueryData<ProfileResponse>(['profile'], data);
-      if (args.thenSearch) navigate('/results');
+      if (args.thenSearch) navigate('/results', { state: { startSearch: true } });
       else setSavedNotice(true);
     },
   });

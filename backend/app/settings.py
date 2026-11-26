@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     http_user_agent_contact: str = ""
 
     # Source credentials.
+    jsearch_api_key: str = ""  # direct OpenWeb Ninja key (preferred over RapidAPI if both set)
     rapidapi_key: str = ""
     adzuna_app_id: str = ""
     adzuna_app_key: str = ""

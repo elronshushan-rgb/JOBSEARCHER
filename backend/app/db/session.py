@@ -42,6 +42,14 @@ def init_db(url: str | None = None) -> Engine:
     return _engine
 
 
+def new_session() -> Session:
+    """A standalone session for background work (caller must close it)."""
+    if _SessionLocal is None:
+        init_db()
+    assert _SessionLocal is not None
+    return _SessionLocal()
+
+
 def get_session() -> Iterator[Session]:
     """FastAPI dependency."""
     if _SessionLocal is None:

@@ -1,5 +1,7 @@
-# Job source configuration. Each adapter lives in app/sources/<name>.py.
-# Toggle `enabled` to turn a source on/off without code changes.
+# Job source configuration. Each adapter lives in app/sources/<name>.py and registers
+# itself with @register_source("<name>"). Toggle `enabled` without code changes.
+# HTTP keys (timeout_seconds, max_retries, requests_per_minute) override `defaults`;
+# any other key is passed to the adapter as an option.
 defaults:
   timeout_seconds: 15
   max_retries: 3
@@ -8,9 +10,18 @@ defaults:
 sources:
   jsearch:
     enabled: true
-    requests_per_minute: 20
+    # Free tier allows 1000 requests/hour and 200/month; stay well under the hourly rate.
+    requests_per_minute: 15
+    # Each call = num_pages request credits. 4 calls x 1 page = 4 credits per search.
+    max_calls_per_search: 4
+    num_pages: 1
+    country: il
+    # Empty = the country's primary language (per JSearch docs). Not yet verified with a
+    # real key whether English postings in Israel need language=en.
+    language: ""
+    default_location: Israel
   adzuna:
     enabled: false
   linkedin_link:
-    # Not a fetcher: only builds a search URL the user opens themselves.
+    # Not a fetcher: only builds search URLs the user opens themselves.
     enabled: true
