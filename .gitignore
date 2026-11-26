@@ -23,3 +23,6 @@ coverage/
 .idea/
 .vscode/
 *.tsbuildinfo
+
+# Local git bundle backups
+*.bundle
