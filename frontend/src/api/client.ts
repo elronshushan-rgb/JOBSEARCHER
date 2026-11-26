@@ -112,6 +112,7 @@ export interface JobResult {
   is_remote: boolean | null;
   employment_type: string | null;
   publisher: string | null;
+  also_on: { source: string; url: string; publisher: string | null }[];
   prefilter_score: number | null;
   score: number | null;
   reasons: string[];
@@ -130,6 +131,7 @@ export interface SearchResponse {
   ranking_status: RankingState | null;
   ranking_error: string | null;
   total_found: number;
+  cleanup: Partial<Record<'fetched' | 'duplicates' | 'stale' | 'work_mode' | 'job_scope', number>>;
   sources: SourceRunInfo[];
   linkedin_links: { label: string; url: string }[];
   jobs: JobResult[];

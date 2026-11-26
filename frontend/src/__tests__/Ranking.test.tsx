@@ -11,12 +11,12 @@ const iso = (daysAgo: number) => new Date(NOW - daysAgo * 86_400_000).toISOStrin
 const mk = (over: Partial<JobResult>): JobResult => ({
   id: over.fingerprint ?? 'x', job_id: 'j', fingerprint: 'x', title: 'Job', company: 'Co', location: 'Tel Aviv',
   description: '', url: 'https://x.test', source: 'jsearch', posted_date: iso(2), salary: null, is_remote: null,
-  employment_type: null, publisher: null, prefilter_score: 0.5, score: 70, reasons: [], gaps: [], unsuitable: false,
+  employment_type: null, publisher: null, also_on: [], prefilter_score: 0.5, score: 70, reasons: [], gaps: [], unsuitable: false,
   unsuitable_reason: null, mark: null, ...over,
 });
 
 const JOBS: JobResult[] = [
-  mk({ fingerprint: 'a', title: 'Senior Full Stack Engineer', score: 91, reasons: ['ניסיון של 7 שנים ב-Python ו-React'], gaps: ['Kubernetes'] }),
+  mk({ fingerprint: 'a', title: 'Senior Full Stack Engineer', score: 91, also_on: [{ source: 'adzuna', url: 'https://z.test/a', publisher: null }], reasons: ['ניסיון של 7 שנים ב-Python ו-React'], gaps: ['Kubernetes'] }),
   mk({ fingerprint: 'b', title: 'Backend Developer', score: 64, location: 'Haifa', source: 'adzuna', posted_date: iso(20) }),
   mk({ fingerprint: 'c', title: 'VP Engineering', score: 25, unsuitable: true, unsuitable_reason: 'דורש ניסיון ניהולי בכיר' }),
   mk({ fingerprint: 'd', title: 'Hidden job', score: 80, mark: 'not_relevant' }),
@@ -24,7 +24,7 @@ const JOBS: JobResult[] = [
 
 const search = (over: Partial<SearchResponse> = {}): SearchResponse => ({
   id: 's1', status: 'done', error_code: null, created_at: '', finished_at: '', ranking_status: 'ok', ranking_error: null,
-  total_found: 57,
+  total_found: 57, cleanup: { duplicates: 3, stale: 4, work_mode: 1 },
   sources: [
     { source: 'jsearch', display_name: 'JSearch', status: 'ok', job_count: 3, cached_calls: 0, failed_calls: 0 },
     { source: 'adzuna', display_name: 'Adzuna', status: 'ok', job_count: 1, cached_calls: 0, failed_calls: 0 },
@@ -62,6 +62,14 @@ describe('ranked results', () => {
     expect(within(top).getByText('Kubernetes')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Hidden job' })).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('מוצגות 3 מתוך 4 המשרות המובילות (נמצאו 57 משרות בסך הכול)');
+  });
+
+  it('shows where else a posting was found and the cleanup summary', async () => {
+    setup();
+    const top = await card('Senior Full Stack Engineer');
+    expect(within(top).getByText(t('results.alsoOn'), { exact: false })).toBeInTheDocument();
+    expect(within(top).getByRole('link', { name: /Adzuna/ })).toHaveAttribute('href', 'https://z.test/a');
+    expect(screen.getByText(t('results.cleanupSummary', { duplicates: 3, filtered: 5 }))).toBeInTheDocument();
   });
 
   it('flags unsuitable jobs with the reason', async () => {

@@ -19,6 +19,14 @@ from app.schemas.profile import ALL_WORK_MODES, JobScope, WorkMode
 QueryLanguage = Literal["he", "en"]
 
 
+class JobLink(BaseModel):
+    """Another place the same posting was found (filled in by deduplication)."""
+
+    source: str
+    url: str
+    publisher: str | None = None
+
+
 class Job(BaseModel):
     """Unified job posting. Title/company/description stay in their original language."""
 
@@ -35,6 +43,7 @@ class Job(BaseModel):
     external_id: str | None = None
     # Original publishing site when the source is an aggregator (e.g. "LinkedIn").
     publisher: str | None = None
+    also_on: list[JobLink] = Field(default_factory=list)
 
     @property
     def fingerprint(self) -> str:

@@ -81,6 +81,8 @@ class Search(Base):
     ranking_status: Mapped[str | None] = mapped_column(String(16), nullable=True)
     ranking_error: Mapped[str | None] = mapped_column(String(32), nullable=True)
     total_found: Mapped[int] = mapped_column(Integer, default=0)
+    # Counts from cleanup: {"duplicates": n, "stale": n, "work_mode": n, "job_scope": n}
+    cleanup: Mapped[dict[str, int]] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -110,6 +112,7 @@ class JobRecord(Base):
     employment_type: Mapped[str | None] = mapped_column(String(60), nullable=True)
     external_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
     publisher: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    also_on: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
 
 

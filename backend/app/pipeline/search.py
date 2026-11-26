@@ -20,6 +20,8 @@ from app.db.session import new_session
 from app.llm.client import LLM
 from app.llm.ranking import rank_jobs
 from app.pipeline.cache import cache_get, cache_key, cache_set
+from app.pipeline.dedup import dedupe
+from app.pipeline.filters import apply_filters
 from app.pipeline.prefilter import top_jobs
 from app.schemas.profile import CandidateProfile
 from app.settings import Settings, get_settings
@@ -143,7 +145,8 @@ async def _collect(profile: CandidateProfile, sources: list[JobSource],
 
 def _upsert_job(session: Session, job: Job) -> JobRecord:
     rec = session.scalars(select(JobRecord).where(JobRecord.source == job.source, JobRecord.url == job.url)).first()
-    fields = job.model_dump()
+    fields = job.model_dump(mode="json")
+    fields["posted_date"] = job.posted_date
     if rec is None:
         rec = JobRecord(fingerprint=job.fingerprint, **fields)
         session.add(rec)
@@ -172,9 +175,14 @@ async def execute_search(search_id: str, llm: LLM | None = None,
         profile = CandidateProfile.model_validate(search.profile.data)
         sources = sources if sources is not None else build_enabled_sources(settings)
 
-        jobs, runs = await _collect(profile, sources, settings)
+        raw_jobs, runs = await _collect(profile, sources, settings)
         search.source_status = [r.summary() for r in runs]
+        unique, n_dupes = dedupe(raw_jobs)
+        stats = apply_filters(unique, filters_from_profile(profile, settings))
+        jobs = stats.kept
         search.total_found = len(jobs)
+        search.cleanup = {"fetched": len(raw_jobs), "duplicates": n_dupes, "stale": stats.stale,
+                          "work_mode": stats.work_mode, "job_scope": stats.job_scope}
 
         shortlist = top_jobs(jobs, profile, settings.top_n_deep_rank)
         search.status = "ranking"

@@ -5,12 +5,13 @@ import { formatDate, relativeDate } from '../utils/relativeDate';
 interface Props {
   job: JobResult;
   sourceName: string;
+  sourceNames?: Record<string, string>;
   onMark: (mark: JobMark | null) => void;
 }
 
 const scoreClass = (s: number) => (s >= 80 ? 'score--high' : s >= 60 ? 'score--mid' : 'score--low');
 
-export default function JobCard({ job, sourceName, onMark }: Props) {
+export default function JobCard({ job, sourceName, sourceNames = {}, onMark }: Props) {
   const saved = job.mark === 'saved';
   const hidden = job.mark === 'not_relevant';
   return (
@@ -96,6 +97,21 @@ export default function JobCard({ job, sourceName, onMark }: Props) {
           </>
         )}
       </p>
+
+      {job.also_on.length > 0 && (
+        <p className="small job-card__also">
+          {t('results.alsoOn')}{' '}
+          {job.also_on.map((l, i) => (
+            <span key={l.url}>
+              {i > 0 && ', '}
+              <a href={l.url} target="_blank" rel="noopener noreferrer">
+                <bdi>{l.publisher ?? sourceNames[l.source] ?? l.source}</bdi>
+                <span className="visually-hidden"> {t('results.opensNewTab')}</span>
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
 
       <footer className="job-card__footer">
         <a className="job-card__link" href={job.url} target="_blank" rel="noopener noreferrer">

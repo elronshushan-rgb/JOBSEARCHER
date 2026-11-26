@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import ClassVar
 from urllib.parse import parse_qs, urlparse
@@ -27,12 +27,14 @@ from app.sources.registry import build_enabled_sources, register_source
 from tests.fakes import SAMPLE_PROFILE, FakeLLM
 
 FIX = Path(__file__).parent / "fixtures"
+# One shared, recent date so Stage A tie-breaking is deterministic and nothing is stale.
+POSTED = datetime.now(UTC) - timedelta(days=2)
 
 
 def _job(source: str, n: int) -> Job:
     return Job(title=f"Backend Engineer {n}", company=f"Company {n}", location="Tel Aviv",
                description="Python FastAPI", url=f"https://{source}.test/jobs/{n}", source=source,
-               posted_date=datetime(2026, 11, 20, tzinfo=UTC))
+               posted_date=POSTED)
 
 
 class FakeSource(JobSource):
@@ -286,3 +288,30 @@ def test_marks_persist_across_searches(api: TestClient, monkeypatch: pytest.Monk
 
     assert api.put("/api/jobs/../../etc/mark", json={"status": "saved"}).status_code in (404, 422)
     assert api.put(f"/api/jobs/{fp}/mark", json={"status": "archived"}).json()["code"] == "VALIDATION"
+
+
+class DupSource(FakeSource):
+    """Returns the same posting as FakeSource #1 under another site, plus one stale job."""
+
+    name: ClassVar[str] = "fake_dup"
+    display_name: ClassVar[str] = "Fake Dup"
+
+    async def search(self, query: str, location: str | None, filters: SearchFilters) -> list[Job]:
+        self.calls.append((query, location, filters))
+        same = _job("fake_ok", 1).model_copy(update={"source": self.name, "url": "https://dup.test/1",
+                                                     "description": "short", "publisher": "AllJobs"})
+        stale = _job(self.name, 99).model_copy(update={"posted_date": datetime.now(UTC) - timedelta(days=90)})
+        return [same, stale]
+
+
+def test_duplicates_merged_and_stale_removed(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    ok, dup = FakeSource(), DupSource()
+    _use_sources(monkeypatch, [ok, dup])
+    body = api.get(f"/api/search/{api.post('/api/search').json()['id']}").json()
+    assert body["cleanup"]["duplicates"] == 1
+    assert body["cleanup"]["stale"] == 1
+    assert body["cleanup"]["fetched"] == len(ok.calls) + 2  # dup source deduped by url across its calls
+    merged = next(j for j in body["jobs"] if j["title"] == "Backend Engineer 1")
+    assert merged["source"] == "fake_ok"  # richer description kept
+    assert merged["also_on"] == [{"source": "fake_dup", "url": "https://dup.test/1", "publisher": "AllJobs"}]
+    assert all("99" not in j["title"] for j in body["jobs"])

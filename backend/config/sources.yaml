@@ -20,8 +20,7 @@ sources:
     # real key whether English postings in Israel need language=en.
     language: ""
     default_location: Israel
-  adzuna:
-    enabled: false
+  # adzuna: reviewed and skipped (no Israel coverage) — see docs/sources/adzuna.md
   linkedin_link:
     # Not a fetcher: only builds search URLs the user opens themselves.
     enabled: true

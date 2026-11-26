@@ -105,6 +105,15 @@ export default function ResultsPage() {
               <p className="muted" role="status">
                 {t('results.count', { shown: nf.format(visible.length), total: nf.format(data.jobs.length), found: nf.format(data.total_found) })}
               </p>
+              {(() => {
+                const c = data.cleanup;
+                const filtered = (c.stale ?? 0) + (c.work_mode ?? 0) + (c.job_scope ?? 0);
+                return (c.duplicates ?? 0) + filtered > 0 ? (
+                  <p className="muted small">
+                    {t('results.cleanupSummary', { duplicates: nf.format(c.duplicates ?? 0), filtered: nf.format(filtered) })}
+                  </p>
+                ) : null;
+              })()}
               {visible.length === 0 ? (
                 <p className="muted">{t('results.noMatches')}</p>
               ) : (
@@ -114,6 +123,7 @@ export default function ResultsPage() {
                       key={j.id}
                       job={j}
                       sourceName={names[j.source] ?? j.source}
+                      sourceNames={names}
                       onMark={(status) => mark.mutate({ fingerprint: j.fingerprint, status })}
                     />
                   ))}

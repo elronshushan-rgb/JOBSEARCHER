@@ -37,6 +37,7 @@ class JobOut(BaseModel):
     is_remote: bool | None
     employment_type: str | None
     publisher: str | None
+    also_on: list[dict[str, Any]]
     prefilter_score: float | None
     score: int | None
     reasons: list[str]
@@ -55,6 +56,7 @@ class SearchOut(BaseModel):
     ranking_status: str | None
     ranking_error: str | None
     total_found: int
+    cleanup: dict[str, int]
     sources: list[dict[str, Any]]
     linkedin_links: list[dict[str, str]]
     jobs: list[JobOut]
@@ -76,7 +78,7 @@ def _out(search: Search, session: Session) -> SearchOut:
                 id=r.id, job_id=j.id, fingerprint=j.fingerprint, title=j.title, company=j.company,
                 location=j.location, description=j.description, url=j.url, source=j.source,
                 posted_date=j.posted_date, salary=j.salary, is_remote=j.is_remote,
-                employment_type=j.employment_type, publisher=j.publisher,
+                employment_type=j.employment_type, publisher=j.publisher, also_on=j.also_on or [],
                 prefilter_score=r.prefilter_score, score=r.score, reasons=r.reasons, gaps=r.gaps,
                 unsuitable=r.unsuitable, unsuitable_reason=r.unsuitable_reason,
                 mark=marks.get(j.fingerprint),
@@ -86,7 +88,7 @@ def _out(search: Search, session: Session) -> SearchOut:
         id=search.id, status=search.status, error_code=search.error_code,
         created_at=search.created_at, finished_at=search.finished_at,
         ranking_status=search.ranking_status, ranking_error=search.ranking_error,
-        total_found=search.total_found, sources=search.source_status, linkedin_links=search.linkedin_links, jobs=jobs,
+        total_found=search.total_found, cleanup=search.cleanup or {}, sources=search.source_status, linkedin_links=search.linkedin_links, jobs=jobs,
     )
 
 
