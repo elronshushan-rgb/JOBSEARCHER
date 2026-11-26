@@ -1,0 +1,16 @@
+# Job source configuration. Each adapter lives in app/sources/<name>.py.
+# Toggle `enabled` to turn a source on/off without code changes.
+defaults:
+  timeout_seconds: 15
+  max_retries: 3
+  requests_per_minute: 30
+
+sources:
+  jsearch:
+    enabled: true
+    requests_per_minute: 20
+  adzuna:
+    enabled: false
+  linkedin_link:
+    # Not a fetcher: only builds a search URL the user opens themselves.
+    enabled: true

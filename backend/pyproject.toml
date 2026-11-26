@@ -1,0 +1,47 @@
+[project]
+name = "job-matcher-backend"
+version = "0.1.0"
+description = "Resume-based job matching API"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "sqlalchemy>=2.0",
+    "anthropic>=0.70",
+    "pdfplumber>=0.11",
+    "python-docx>=1.1",
+    "python-bidi>=0.6",
+    "httpx>=0.27",
+    "tenacity>=8.3",
+    "aiolimiter>=1.1",
+    "rapidfuzz>=3.9",
+    "feedparser>=6.0",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "respx>=0.21",
+    "reportlab>=4.2",
+    "ruff>=0.5",
+    "mypy>=1.10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]

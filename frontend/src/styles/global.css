@@ -1,0 +1,71 @@
+/*
+ * RTL rule: use logical properties only (margin-inline-start, padding-inline-end,
+ * inset-inline-start, text-align: start ...). Physical left/right are forbidden;
+ * a test in src/__tests__ enforces this.
+ */
+:root {
+  --font: 'Heebo', system-ui, 'Segoe UI', Arial, sans-serif;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1b1f24;
+  --muted: #5b6470;
+  --primary: #1f5eff;
+  --primary-contrast: #ffffff;
+  --border: #dde1e6;
+  --danger: #c62828;
+  --radius: 10px;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  text-align: start;
+}
+
+a { color: var(--primary); }
+
+/* Directional icons (arrows, chevrons) authored for LTR get mirrored in RTL. */
+[dir='rtl'] .icon-dir { transform: scaleX(-1); }
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+}
+.skip-link:focus { inset-inline-start: 1rem; inset-block-start: 1rem; }
+
+.app-header {
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+  padding-block: 0.75rem;
+  padding-inline: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.app-header h1 { font-size: 1.25rem; margin: 0; }
+.app-nav { display: flex; gap: 1rem; }
+.app-nav a { text-decoration: none; color: var(--muted); }
+.app-nav a.active { color: var(--primary); font-weight: 600; }
+
+.app-main {
+  max-inline-size: 1100px;
+  margin-inline: auto;
+  padding-block: 2rem;
+  padding-inline: 1.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.muted { color: var(--muted); }
