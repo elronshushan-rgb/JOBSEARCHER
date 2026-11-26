@@ -1,21 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { t } from '../i18n';
-import { api, ApiError, type SearchResponse } from '../api/client';
+import { api, ApiError, type JobMark, type SearchResponse } from '../api/client';
 import Alert from '../components/Alert';
 import Spinner from '../components/Spinner';
 import JobCard from '../components/JobCard';
 import SourceNotices from '../components/SourceNotices';
+import RankingNotice from '../components/RankingNotice';
+import FiltersBar from '../components/FiltersBar';
+import { applyFilters, DEFAULT_FILTERS, type ResultFilters } from '../utils/filters';
 
 export const POLL_INTERVAL_MS = 1500;
-const isActive = (s?: SearchResponse) => s?.status === 'pending' || s?.status === 'running';
+const isActive = (s?: SearchResponse) => s?.status === 'pending' || s?.status === 'running' || s?.status === 'ranking';
 
 export default function ResultsPage() {
   const qc = useQueryClient();
   const location = useLocation();
   const navigate = useNavigate();
   const [searchId, setSearchId] = useState<string | null>(null);
+  const [filters, setFilters] = useState<ResultFilters>(DEFAULT_FILTERS);
+  const [markError, setMarkError] = useState(false);
   const autoStarted = useRef(false);
 
   const latest = useQuery({ queryKey: ['search', 'latest'], queryFn: api.getLatestSearch, retry: false, enabled: !searchId });
@@ -49,32 +54,73 @@ export default function ResultsPage() {
     refetchInterval: (q) => (isActive(q.state.data) ? POLL_INTERVAL_MS : false),
   });
 
+  const mark = useMutation({
+    mutationFn: (v: { fingerprint: string; status: JobMark | null }) => api.setMark(v.fingerprint, v.status),
+    onMutate: (v) => {
+      setMarkError(false);
+      // Optimistic update; marks are keyed by fingerprint, so update every matching card.
+      qc.setQueryData<SearchResponse>(['search', searchId], (old) =>
+        old && { ...old, jobs: old.jobs.map((j) => (j.fingerprint === v.fingerprint ? { ...j, mark: v.status } : j)) },
+      );
+    },
+    onError: () => {
+      setMarkError(true);
+      void qc.invalidateQueries({ queryKey: ['search', searchId] });
+    },
+  });
+
   const latestCode = latest.error instanceof ApiError ? latest.error.code : null;
   const data = search.data;
   const running = start.isPending || isActive(data);
+  const visible = useMemo(() => (data ? applyFilters(data.jobs, filters) : []), [data, filters]);
 
   let body: JSX.Element;
   if (start.isError) {
     body = <Alert kind="error">{start.error instanceof ApiError ? start.error.message : t('errors.unknown')}</Alert>;
   } else if (running) {
-    body = <Spinner label={t('results.searching')} />;
+    body = <Spinner label={data?.status === 'ranking' ? t('results.ranking') : t('results.searching')} />;
   } else if (data?.status === 'failed') {
     body = <Alert kind="error">{t('results.searchFailed')}</Alert>;
   } else if (data) {
     const names = Object.fromEntries(data.sources.map((s) => [s.source, s.display_name]));
+    const sourceOptions = [...new Set(data.jobs.map((j) => j.source))].map((id) => ({ id, name: names[id] ?? id }));
+    const locations = [...new Set(data.jobs.map((j) => j.location).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he'));
+    const nf = new Intl.NumberFormat('he-IL');
     body = (
       <>
         <SourceNotices sources={data.sources} />
+        <RankingNotice state={data.jobs.length > 0 ? data.ranking_status : null} />
+        {markError && <Alert kind="error">{t('results.markError')}</Alert>}
         {data.sources.length === 0 && <Alert kind="info">{t('results.noSourcesEnabled')}</Alert>}
         {data.jobs.length > 0 ? (
-          <>
-            <p className="muted">{t('results.count', { count: new Intl.NumberFormat('he-IL').format(data.jobs.length) })}</p>
-            <div className="job-list">
-              {data.jobs.map((j) => (
-                <JobCard key={j.id} job={j} sourceName={names[j.source] ?? j.source} />
-              ))}
+          <div className="results-layout">
+            <FiltersBar
+              value={filters}
+              onChange={setFilters}
+              sources={sourceOptions}
+              locations={locations}
+              showScore={data.jobs.some((j) => j.score !== null)}
+            />
+            <div className="stack-sm">
+              <p className="muted" role="status">
+                {t('results.count', { shown: nf.format(visible.length), total: nf.format(data.jobs.length), found: nf.format(data.total_found) })}
+              </p>
+              {visible.length === 0 ? (
+                <p className="muted">{t('results.noMatches')}</p>
+              ) : (
+                <div className="job-list">
+                  {visible.map((j) => (
+                    <JobCard
+                      key={j.id}
+                      job={j}
+                      sourceName={names[j.source] ?? j.source}
+                      onMark={(status) => mark.mutate({ fingerprint: j.fingerprint, status })}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
-          </>
+          </div>
         ) : (
           data.sources.length > 0 && <p className="muted">{t('results.empty')}</p>
         )}

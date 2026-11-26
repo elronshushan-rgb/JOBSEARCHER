@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from fastapi.testclient import TestClient
 
-from app.llm.client import get_llm
+from app.llm.client import get_llm, get_llm_optional
 from app.pipeline import search as search_mod
 from app.schemas.profile import CandidateProfile, ExtractedProfile
 from app.settings import Settings
@@ -79,6 +79,7 @@ def api() -> Iterator[TestClient]:
 
     app = create_app()
     app.dependency_overrides[get_llm] = lambda: FakeLLM()
+    app.dependency_overrides[get_llm_optional] = lambda: None
     with TestClient(app) as c:
         c.post("/api/resume", files={"file": ("cv.pdf", (FIX / "resume_he.pdf").read_bytes(), "application/pdf")})
         assert c.post("/api/profile/generate").status_code == 200
@@ -221,3 +222,67 @@ def test_job_fingerprint_is_normalized() -> None:
     a = _job("x", 1)
     b = a.model_copy(update={"title": "  backend engineer 1!", "url": "https://other.test/1", "source": "y"})
     assert a.fingerprint == b.fingerprint
+
+
+def _ranker(user: str, schema: type) -> dict:  # type: ignore[type-arg]
+    import re
+
+    ids = [int(x) for x in re.findall(r'<job id="(\d+)">', user)]
+    nums = [int(x) for x in re.findall(r"title: Backend Engineer (\d+)", user)]
+    return {"rankings": [
+        {"job_id": i, "score": 40 + n * 5, "reasons_he": ["ניסיון ב-Python"], "gaps_he": ["Kubernetes"],
+         "unsuitable": n == 2, "unsuitable_reason_he": "דורש ותק גבוה בהרבה" if n == 2 else None}
+        for i, n in zip(ids, nums, strict=True)
+    ]}
+
+
+def test_search_ranks_shortlist_and_orders_results(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    llm = FakeLLM(responder=_ranker)
+    api.app.dependency_overrides[get_llm_optional] = lambda: llm  # type: ignore[attr-defined]
+    monkeypatch.setenv("TOP_N_DEEP_RANK", "4")
+    monkeypatch.setenv("RANK_BATCH_SIZE", "3")
+    from app.settings import get_settings
+    get_settings.cache_clear()
+    _use_sources(monkeypatch, [FakeSource()])  # 6 calls -> 6 jobs
+
+    body = api.get(f"/api/search/{api.post('/api/search').json()['id']}").json()
+    assert body["status"] == "done" and body["ranking_status"] == "ok"
+    assert body["total_found"] == 6 and len(body["jobs"]) == 4  # only the Stage A top 4 are kept
+    assert len([c for c in llm.calls if c["purpose"] == "ranking"]) == 2  # batches of 3 + 1
+    scores = [(j["score"], j["unsuitable"]) for j in body["jobs"]]
+    # Unsuitable last; otherwise by score descending.
+    assert scores[-1][1] is True
+    assert [s for s, u in scores if not u] == sorted([s for s, u in scores if not u], reverse=True)
+    top = body["jobs"][0]
+    assert top["reasons"] == ["ניסיון ב-Python"] and top["gaps"] == ["Kubernetes"]
+    assert top["prefilter_score"] is not None
+
+
+def test_search_without_claude_is_unranked_but_works(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    _use_sources(monkeypatch, [FakeSource()])
+    body = api.get(f"/api/search/{api.post('/api/search').json()['id']}").json()
+    assert body["status"] == "done"
+    assert body["ranking_status"] == "skipped" and body["ranking_error"] == "LLM_NOT_CONFIGURED"
+    assert all(j["score"] is None for j in body["jobs"])
+    pre = [j["prefilter_score"] for j in body["jobs"]]
+    assert pre == sorted(pre, reverse=True)
+
+
+def test_marks_persist_across_searches(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    _use_sources(monkeypatch, [FakeSource()])
+    body = api.get(f"/api/search/{api.post('/api/search').json()['id']}").json()
+    fp = body["jobs"][0]["fingerprint"]
+    assert body["jobs"][0]["mark"] is None
+
+    assert api.put(f"/api/jobs/{fp}/mark", json={"status": "saved"}).status_code == 200
+    _use_sources(monkeypatch, [FakeSource()])
+    again = api.get(f"/api/search/{api.post('/api/search').json()['id']}").json()
+    assert next(j for j in again["jobs"] if j["fingerprint"] == fp)["mark"] == "saved"
+
+    api.put(f"/api/jobs/{fp}/mark", json={"status": "not_relevant"})
+    assert next(j for j in api.get("/api/search/latest").json()["jobs"] if j["fingerprint"] == fp)["mark"] == "not_relevant"
+    api.put(f"/api/jobs/{fp}/mark", json={"status": None})
+    assert next(j for j in api.get("/api/search/latest").json()["jobs"] if j["fingerprint"] == fp)["mark"] is None
+
+    assert api.put("/api/jobs/../../etc/mark", json={"status": "saved"}).status_code in (404, 422)
+    assert api.put(f"/api/jobs/{fp}/mark", json={"status": "archived"}).json()["code"] == "VALIDATION"

@@ -3,17 +3,18 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.profile import _current_profile
-from app.db.models import Search
+from app.db.models import JobMark, Search
 from app.db.session import DbSession
 from app.errors import AppError
+from app.llm.client import LLM, get_llm_optional
 from app.pipeline.search import execute_search, filters_from_profile, linkedin_links
 from app.schemas.profile import CandidateProfile
 from app.settings import get_settings
@@ -36,11 +37,13 @@ class JobOut(BaseModel):
     is_remote: bool | None
     employment_type: str | None
     publisher: str | None
+    prefilter_score: float | None
     score: int | None
     reasons: list[str]
     gaps: list[str]
     unsuitable: bool
     unsuitable_reason: str | None
+    mark: Literal["saved", "not_relevant"] | None
 
 
 class SearchOut(BaseModel):
@@ -49,35 +52,48 @@ class SearchOut(BaseModel):
     error_code: str | None
     created_at: datetime
     finished_at: datetime | None
+    ranking_status: str | None
+    ranking_error: str | None
+    total_found: int
     sources: list[dict[str, Any]]
     linkedin_links: list[dict[str, str]]
     jobs: list[JobOut]
 
 
-def _out(search: Search) -> SearchOut:
+def sort_key(j: JobOut) -> tuple[bool, bool, float, float]:
+    """Suitable before unsuitable; Claude-scored before unscored; then score; then Stage A."""
+    return (j.unsuitable, j.score is None, -(j.score or 0), -(j.prefilter_score or 0))
+
+
+def _out(search: Search, session: Session) -> SearchOut:
     jobs: list[JobOut] = []
     if search.status == "done":
+        fps = [r.job.fingerprint for r in search.results]
+        marks = {m.fingerprint: m.status for m in session.scalars(select(JobMark).where(JobMark.fingerprint.in_(fps)))}
         for r in search.results:
             j = r.job
             jobs.append(JobOut(
                 id=r.id, job_id=j.id, fingerprint=j.fingerprint, title=j.title, company=j.company,
                 location=j.location, description=j.description, url=j.url, source=j.source,
                 posted_date=j.posted_date, salary=j.salary, is_remote=j.is_remote,
-                employment_type=j.employment_type, publisher=j.publisher, score=r.score, reasons=r.reasons, gaps=r.gaps,
+                employment_type=j.employment_type, publisher=j.publisher,
+                prefilter_score=r.prefilter_score, score=r.score, reasons=r.reasons, gaps=r.gaps,
                 unsuitable=r.unsuitable, unsuitable_reason=r.unsuitable_reason,
+                mark=marks.get(j.fingerprint),
             ))
-        # Until ranking exists: newest first.
-        jobs.sort(key=lambda x: (x.score is None, -(x.score or 0),
-                                 -(x.posted_date.timestamp() if x.posted_date else 0)))
+        jobs.sort(key=sort_key)
     return SearchOut(
         id=search.id, status=search.status, error_code=search.error_code,
         created_at=search.created_at, finished_at=search.finished_at,
-        sources=search.source_status, linkedin_links=search.linkedin_links, jobs=jobs,
+        ranking_status=search.ranking_status, ranking_error=search.ranking_error,
+        total_found=search.total_found, sources=search.source_status, linkedin_links=search.linkedin_links, jobs=jobs,
     )
 
 
 @router.post("/search", response_model=SearchOut, status_code=202)
-def start_search(session: DbSession, background: BackgroundTasks) -> SearchOut:
+def start_search(
+    session: DbSession, background: BackgroundTasks, llm: Annotated[LLM | None, Depends(get_llm_optional)]
+) -> SearchOut:
     settings = get_settings()
     profile_row = _current_profile(session)
     profile = CandidateProfile.model_validate(profile_row.data)
@@ -90,8 +106,8 @@ def start_search(session: DbSession, background: BackgroundTasks) -> SearchOut:
     )
     session.add(search)
     session.commit()
-    background.add_task(execute_search, search.id)
-    return _out(search)
+    background.add_task(execute_search, search.id, llm)
+    return _out(search, session)
 
 
 def _latest(session: Session) -> Search:
@@ -106,7 +122,7 @@ def _latest(session: Session) -> Search:
 
 @router.get("/search/latest", response_model=SearchOut)
 def latest_search(session: DbSession) -> SearchOut:
-    return _out(_latest(session))
+    return _out(_latest(session), session)
 
 
 @router.get("/search/{search_id}", response_model=SearchOut)
@@ -114,4 +130,25 @@ def get_search(search_id: str, session: DbSession) -> SearchOut:
     search = session.get(Search, search_id)
     if search is None:
         raise AppError("SEARCH_MISSING", status_code=404)
-    return _out(search)
+    return _out(search, session)
+
+
+class MarkIn(BaseModel):
+    status: Literal["saved", "not_relevant"] | None
+
+
+@router.put("/jobs/{fingerprint}/mark")
+def set_mark(fingerprint: str, body: MarkIn, session: DbSession) -> dict[str, str | None]:
+    """Mark a posting as saved / not relevant, or clear the mark (status=null)."""
+    if len(fingerprint) != 32 or not fingerprint.isalnum():
+        raise AppError("VALIDATION", status_code=422)
+    mark = session.get(JobMark, fingerprint)
+    if body.status is None:
+        if mark is not None:
+            session.delete(mark)
+    elif mark is None:
+        session.add(JobMark(fingerprint=fingerprint, status=body.status))
+    else:
+        mark.status = body.status
+    session.commit()
+    return {"fingerprint": fingerprint, "status": body.status}

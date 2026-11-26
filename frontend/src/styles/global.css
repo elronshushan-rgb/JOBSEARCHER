@@ -188,3 +188,43 @@ a.btn { text-decoration: none; display: inline-block; }
 .badge--soft { background: #e8f5e9; color: #1b5e20; }
 .badge--source { background: #eef2ff; color: #2b3a8c; white-space: nowrap; }
 .link-list { margin: 0; padding-inline-start: 1.2rem; }
+
+.results-layout { display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem; align-items: start; }
+@media (max-width: 800px) { .results-layout { grid-template-columns: 1fr; } }
+.filters {
+  display: flex; flex-direction: column; gap: 1rem;
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem;
+  position: sticky; inset-block-start: 1rem;
+}
+@media (max-width: 800px) { .filters { position: static; } }
+.filters .input { max-inline-size: none; }
+.filters input[type='range'] { inline-size: 100%; }
+.filters__clear { align-self: flex-start; }
+
+.job-card__heading { display: flex; gap: 0.85rem; align-items: flex-start; }
+.score {
+  flex: none; display: inline-grid; place-items: center;
+  inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%;
+  font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums;
+}
+.score--high { background: #e3f4e6; color: #1b5e20; }
+.score--mid { background: #fff4e0; color: #8a4b00; }
+.score--low { background: #fde8e8; color: #8b1c1c; }
+.score--none { background: #eef0f3; color: var(--muted); }
+.job-card--dim { opacity: 0.6; }
+.job-card--unsuitable { border-color: #f1c4c4; }
+.job-card__warning { margin: 0; background: #fdecea; color: #7f1d1d; border-radius: 6px; padding-block: 0.4rem; padding-inline: 0.75rem; }
+.job-card__analysis { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.5rem 1.5rem; }
+.job-card__analysis h4 { margin: 0 0 0.25rem; font-size: 0.9rem; }
+.job-card__analysis ul { margin: 0; padding-inline-start: 1.1rem; }
+.job-card__footer { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.btn--small { padding-block: 0.25rem; padding-inline: 0.7rem; font-size: 0.9rem; }
+.btn--active { background: #fff8e1; border-color: #f0c36d; }
+
+/* Let grid/flex children shrink below their content width (prevents mobile overflow). */
+.results-layout { grid-template-columns: 15rem minmax(0, 1fr); }
+@media (max-width: 800px) { .results-layout { grid-template-columns: minmax(0, 1fr); } }
+.results-layout > *, .job-card__heading > div { min-inline-size: 0; }
+.job-card__header { flex-wrap: wrap; }
+.job-card__title, .job-card__meta { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .badge--source { white-space: normal; } .app-main { padding-inline: 0.75rem; } }

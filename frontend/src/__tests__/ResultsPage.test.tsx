@@ -12,11 +12,11 @@ const job: JobResult = {
   id: 'r1', job_id: 'j1', fingerprint: 'f', title: 'Senior Backend Engineer', company: 'Acme',
   location: 'Tel Aviv', description: '', url: 'https://jobs.example/1', source: 'jsearch',
   posted_date: new Date(Date.now() - 3 * 86400_000).toISOString(), salary: null, is_remote: true,
-  employment_type: null, publisher: 'LinkedIn', score: null, reasons: [], gaps: [], unsuitable: false, unsuitable_reason: null,
+  employment_type: null, publisher: 'LinkedIn', prefilter_score: 0.5, score: null, reasons: [], gaps: [], unsuitable: false, unsuitable_reason: null, mark: null,
 };
 
 const search = (over: Partial<SearchResponse> = {}): SearchResponse => ({
-  id: 's1', status: 'done', error_code: null, created_at: '', finished_at: '',
+  id: 's1', status: 'done', error_code: null, created_at: '', finished_at: '', ranking_status: 'ok', ranking_error: null, total_found: 1,
   sources: [
     { source: 'jsearch', display_name: 'JSearch', status: 'ok', job_count: 1, cached_calls: 0, failed_calls: 0 },
     { source: 'adzuna', display_name: 'Adzuna', status: 'failed', job_count: 0, cached_calls: 0, failed_calls: 2 },

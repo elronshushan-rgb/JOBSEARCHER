@@ -83,7 +83,9 @@ export interface ProfileResponse {
   updated_at: string;
 }
 
-export type SearchStatus = 'pending' | 'running' | 'done' | 'failed';
+export type SearchStatus = 'pending' | 'running' | 'ranking' | 'done' | 'failed';
+export type JobMark = 'saved' | 'not_relevant';
+export type RankingState = 'ok' | 'partial' | 'failed' | 'skipped';
 export type SourceState = 'ok' | 'partial' | 'failed' | 'not_configured';
 
 export interface SourceRunInfo {
@@ -110,11 +112,13 @@ export interface JobResult {
   is_remote: boolean | null;
   employment_type: string | null;
   publisher: string | null;
+  prefilter_score: number | null;
   score: number | null;
   reasons: string[];
   gaps: string[];
   unsuitable: boolean;
   unsuitable_reason: string | null;
+  mark: JobMark | null;
 }
 
 export interface SearchResponse {
@@ -123,6 +127,9 @@ export interface SearchResponse {
   error_code: string | null;
   created_at: string;
   finished_at: string | null;
+  ranking_status: RankingState | null;
+  ranking_error: string | null;
+  total_found: number;
   sources: SourceRunInfo[];
   linkedin_links: { label: string; url: string }[];
   jobs: JobResult[];
@@ -157,6 +164,9 @@ export const api = {
   },
   getLatestSearch(): Promise<SearchResponse> {
     return request<SearchResponse>('/search/latest');
+  },
+  setMark(fingerprint: string, status: JobMark | null): Promise<unknown> {
+    return request(`/jobs/${encodeURIComponent(fingerprint)}/mark`, json({ status }));
   },
   saveProfile(profile: CandidateProfile): Promise<ProfileResponse> {
     return request<ProfileResponse>('/profile', json(profile));

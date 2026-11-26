@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any, TypeVar
 
 from pydantic import BaseModel
@@ -30,13 +31,21 @@ SAMPLE_PROFILE: dict[str, Any] = {
 class FakeLLM:
     """Records calls and returns a canned response validated against the requested schema."""
 
-    def __init__(self, response: dict[str, Any] | None = None, error: Exception | None = None) -> None:
+    def __init__(
+        self,
+        response: dict[str, Any] | None = None,
+        error: Exception | None = None,
+        responder: Callable[[str, type[BaseModel]], dict[str, Any]] | None = None,
+    ) -> None:
         self.response = response if response is not None else SAMPLE_PROFILE
         self.error = error
+        self.responder = responder  # computes a response from (user message, schema)
         self.calls: list[dict[str, Any]] = []
 
     async def parse(self, *, system: str, user: str, output: type[T], purpose: str) -> T:
         self.calls.append({"system": system, "user": user, "output": output, "purpose": purpose})
         if self.error:
             raise self.error
+        if self.responder is not None:
+            return output.model_validate(self.responder(user, output))
         return output.model_validate(self.response)

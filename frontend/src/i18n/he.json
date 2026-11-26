@@ -77,7 +77,7 @@
     "newSearch": "חיפוש מחדש",
     "searching": "מחפשים משרות בכל המקורות…",
     "searchFailed": "החיפוש נכשל. נסו שוב בעוד רגע.",
-    "count": "נמצאו {count} משרות",
+    "count": "מוצגות {shown} מתוך {total} המשרות המובילות (נמצאו {found} משרות בסך הכול)",
     "empty": "לא נמצאו משרות במקורות הזמינים.",
     "noSourcesEnabled": "אין כרגע מקורות משרות פעילים. ניתן לחפש בלינקדאין בקישורים למטה.",
     "sourceFailed": "המקור {source} לא היה זמין כעת. התוצאות ממנו חסרות.",
@@ -91,7 +91,24 @@
     "postedAt": "פורסם {when}",
     "remote": "מרחוק",
     "source": "מקור: {source}",
-    "sourceVia": "מקור: {source}, דרך {publisher}"
+    "sourceVia": "מקור: {source}, דרך {publisher}",
+    "ranking": "מדרגים את המשרות המתאימות ביותר בעזרת Claude…",
+    "rankingSkipped": "שירות הניתוח אינו מוגדר, ולכן המשרות מסודרות לפי התאמה בסיסית בלבד, ללא ציון והסבר.",
+    "rankingFailed": "דירוג המשרות נכשל, ולכן הן מסודרות לפי התאמה בסיסית בלבד. נסו לחפש שוב בעוד רגע.",
+    "rankingPartial": "חלק מהמשרות לא דורגו, והן מופיעות אחרי המשרות שדורגו.",
+    "scoreLabel": "ציון התאמה {score} מתוך 100",
+    "noScore": "ללא ציון",
+    "reasonsHeading": "למה זה מתאים",
+    "gapsHeading": "פערים",
+    "unsuitable": "כנראה לא מתאימה",
+    "save": "שמירה",
+    "saved": "שמורה",
+    "notRelevant": "לא רלוונטית",
+    "markedNotRelevant": "סומנה כלא רלוונטית",
+    "undo": "ביטול",
+    "markError": "לא הצלחנו לשמור את הסימון. נסו שוב.",
+    "noMatches": "אין משרות שתואמות את הסינון.",
+    "clearFilters": "ניקוי סינון"
   },
   "errors": {
     "network": "אין חיבור לשרת. בדקו שהשרת פועל ונסו שוב.",
@@ -123,5 +140,18 @@
     "remove": "הסרת {value}",
     "placeholder": "הקלידו והקישו Enter",
     "inputLabel": "הוספת פריט לרשימה: {label}"
+  },
+  "filters": {
+    "heading": "סינון תוצאות",
+    "source": "מקור",
+    "location": "מיקום",
+    "all": "הכול",
+    "minScore": "ציון מינימלי: {score}",
+    "posted": "תאריך פרסום",
+    "postedAny": "כל זמן",
+    "postedDays": "ב-{days} הימים האחרונים",
+    "show": "הצגה",
+    "savedOnly": "רק משרות שמורות",
+    "showNotRelevant": "הצגת משרות שסומנו כלא רלוונטיות"
   }
 }

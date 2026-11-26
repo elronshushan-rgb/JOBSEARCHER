@@ -186,8 +186,10 @@ Single local user, no auth (confirmed).
     data to another external service and an extra dependency.)*
 - **Stage B** (Claude): batches of `RANK_BATCH_SIZE` (default 10) jobs + profile →
   structured output list of `{job_id, score 0–100, reasons_he[2–3], gaps_he[], unsuitable, unsuitable_reason_he?}`.
-  Batches run concurrently (small semaphore). Profile is placed first with prompt
-  caching so repeated batches reuse it. Final sort: unsuitable last, then score.
+  Batches run concurrently (semaphore of 3). Prompt caching was dropped: concurrent
+  batches start together so a cache entry would not exist yet for the others, and the
+  profile is small. Final sort: unsuitable last, then Claude score, then Stage A score.
+  If Claude is unavailable the Stage A shortlist is still shown, with a Hebrew notice.
 - Job descriptions truncated per job to a fixed char budget *only* for the ranking
   prompt (documented), never the stored record.
 

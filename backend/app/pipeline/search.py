@@ -17,7 +17,10 @@ from sqlalchemy.orm import Session
 
 from app.db.models import JobRecord, Search, SearchResult
 from app.db.session import new_session
+from app.llm.client import LLM
+from app.llm.ranking import rank_jobs
 from app.pipeline.cache import cache_get, cache_key, cache_set
+from app.pipeline.prefilter import top_jobs
 from app.schemas.profile import CandidateProfile
 from app.settings import Settings, get_settings
 from app.sources.base import Job, JobSource, SearchFilters, SourceError, SourceNotConfigured
@@ -151,8 +154,13 @@ def _upsert_job(session: Session, job: Job) -> JobRecord:
     return rec
 
 
-async def execute_search(search_id: str, sources: list[JobSource] | None = None) -> None:
-    """Background task. Never raises: failures are recorded on the Search row."""
+async def execute_search(search_id: str, llm: LLM | None = None,
+                         sources: list[JobSource] | None = None) -> None:
+    """Background task: collect -> Stage A shortlist -> Stage B (Claude) -> persist.
+
+    Never raises: failures are recorded on the Search row. If Claude is unavailable the
+    shortlist is still shown, ordered by the Stage A score.
+    """
     settings = get_settings()
     session = new_session()
     try:
@@ -165,16 +173,32 @@ async def execute_search(search_id: str, sources: list[JobSource] | None = None)
         sources = sources if sources is not None else build_enabled_sources(settings)
 
         jobs, runs = await _collect(profile, sources, settings)
+        search.source_status = [r.summary() for r in runs]
+        search.total_found = len(jobs)
 
-        for job in jobs:
+        shortlist = top_jobs(jobs, profile, settings.top_n_deep_rank)
+        search.status = "ranking"
+        session.commit()
+        outcome = await rank_jobs(llm, profile, [j for j, _ in shortlist], settings.rank_batch_size)
+        search.ranking_status, search.ranking_error = outcome.state, outcome.error_code
+
+        for i, (job, pre) in enumerate(shortlist):
             rec = _upsert_job(session, job)
             session.flush()
-            search.results.append(SearchResult(job_id=rec.id))
-        search.source_status = [r.summary() for r in runs]
+            result = SearchResult(job_id=rec.id, prefilter_score=pre.total)
+            ranking = outcome.rankings.get(i)
+            if ranking is not None:
+                result.score = ranking.score
+                result.reasons = ranking.reasons_he
+                result.gaps = ranking.gaps_he
+                result.unsuitable = ranking.unsuitable
+                result.unsuitable_reason = ranking.unsuitable_reason_he
+            search.results.append(result)
         search.status = "done"
         search.finished_at = datetime.now(UTC)
         session.commit()
-        logger.info("Search %s done: sources=%d jobs=%d", search_id, len(runs), len(jobs))
+        logger.info("Search %s done: sources=%d found=%d shortlisted=%d ranked=%d ranking=%s",
+                    search_id, len(runs), len(jobs), len(shortlist), len(outcome.rankings), outcome.state)
     except Exception:
         logger.exception("Search %s failed", search_id)
         session.rollback()

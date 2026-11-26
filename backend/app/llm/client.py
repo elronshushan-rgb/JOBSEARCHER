@@ -109,3 +109,11 @@ class ClaudeClient:
 def get_llm() -> LLM:
     """FastAPI dependency; override in tests."""
     return ClaudeClient(get_settings())
+
+
+def get_llm_optional() -> LLM | None:
+    """Like get_llm, but None when Claude is not configured (search still works, unranked)."""
+    s = get_settings()
+    if not s.anthropic_api_key or not s.anthropic_model:
+        return None
+    return ClaudeClient(s)
