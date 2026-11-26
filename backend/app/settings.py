@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -21,6 +22,11 @@ class Settings(BaseSettings):
     # Claude. Both may be empty at startup; LLM features fail with a clear error if unset.
     anthropic_api_key: str = ""
     anthropic_model: str = ""
+    # Optional: low | medium | high | xhigh | max. Empty = model default.
+    anthropic_effort: str = ""
+    # Optional server-side refusal fallback (e.g. "default"). Empty = disabled.
+    anthropic_fallbacks: Literal["", "default"] = ""
+    llm_timeout_seconds: float = 120.0
 
     # Storage. Relative paths are resolved against the repo root.
     database_url: str = "sqlite:///./data/app.db"

@@ -214,7 +214,8 @@ Single local user, no auth (confirmed).
 - CORS limited to the frontend origin; server binds to 127.0.0.1 by default.
 
 ## 6. Environment variables (`.env.example`)
-`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (example value `claude-opus-5-5`),
+`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (example value `claude-opus-5-5`), `ANTHROPIC_EFFORT`,
+`ANTHROPIC_FALLBACKS` (server-side refusal fallback; `default` or empty),
 `DATABASE_URL` (default `sqlite:///./data/app.db`), `UPLOAD_DIR`, `MAX_UPLOAD_MB=5`,
 `CACHE_TTL_HOURS=6`, `MAX_JOB_AGE_DAYS=30`, `TOP_N_DEEP_RANK=30`, `RANK_BATCH_SIZE=10`,
 `HTTP_USER_AGENT_CONTACT`, per-source keys (e.g. `RAPIDAPI_KEY`, `ADZUNA_APP_ID`,

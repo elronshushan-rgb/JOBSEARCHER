@@ -49,6 +49,46 @@ export interface ResumeInfo {
   created_at: string;
 }
 
+export type Seniority = 'junior' | 'mid' | 'senior' | 'lead';
+export type WorkMode = 'remote' | 'hybrid' | 'onsite';
+export type JobScope = 'full_time' | 'part_time' | 'any';
+
+export const SENIORITIES: readonly Seniority[] = ['junior', 'mid', 'senior', 'lead'];
+export const WORK_MODES: readonly WorkMode[] = ['remote', 'hybrid', 'onsite'];
+export const JOB_SCOPES: readonly JobScope[] = ['full_time', 'part_time', 'any'];
+
+export interface RoleTitle {
+  title_he: string;
+  title_en: string;
+}
+
+export interface CandidateProfile {
+  summary_he: string;
+  roles: RoleTitle[];
+  seniority: Seniority;
+  years_experience: number | null;
+  technical_skills: string[];
+  soft_skills: string[];
+  domains: string[];
+  education: { degree: string; institution: string | null; year: string | null }[];
+  certifications: string[];
+  languages: { language: string; level: string | null }[];
+  preferred_location: string | null;
+  preferences: { locations: string[]; work_modes: WorkMode[]; job_scope: JobScope };
+}
+
+export interface ProfileResponse {
+  profile: CandidateProfile;
+  edited: boolean;
+  updated_at: string;
+}
+
+const json = (body: unknown): RequestInit => ({
+  method: 'PUT',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
 export const api = {
   uploadResume(file: File): Promise<ResumeInfo> {
     const form = new FormData();
@@ -57,5 +97,14 @@ export const api = {
   },
   getResume(): Promise<ResumeInfo> {
     return request<ResumeInfo>('/resume');
+  },
+  getProfile(): Promise<ProfileResponse> {
+    return request<ProfileResponse>('/profile');
+  },
+  generateProfile(): Promise<ProfileResponse> {
+    return request<ProfileResponse>('/profile/generate', { method: 'POST' });
+  },
+  saveProfile(profile: CandidateProfile): Promise<ProfileResponse> {
+    return request<ProfileResponse>('/profile', json(profile));
   },
 };

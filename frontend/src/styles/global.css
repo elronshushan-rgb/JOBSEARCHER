@@ -121,3 +121,50 @@ a { color: var(--primary); }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+
+.field { border: 0; padding: 0; margin: 0; min-inline-size: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.field__label { font-weight: 600; font-size: 0.95rem; padding: 0; margin: 0; }
+.field__hint { margin: 0; }
+.input {
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding-block: 0.45rem;
+  padding-inline: 0.7rem;
+  background: var(--surface);
+  color: var(--text);
+  inline-size: 100%;
+  max-inline-size: 28rem;
+}
+textarea.input { max-inline-size: none; resize: vertical; }
+.input:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent); outline-offset: 1px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem 2rem; }
+
+.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  background: #eef2ff; border: 1px solid #d5ddff; border-radius: 999px;
+  padding-block: 0.15rem; padding-inline: 0.7rem 0.35rem;
+  font-size: 0.9rem;
+}
+.chip__remove {
+  border: 0; background: transparent; cursor: pointer; font-size: 1.05rem; line-height: 1;
+  color: var(--muted); padding-inline: 0.2rem; border-radius: 50%;
+}
+.chip__remove:hover, .chip__remove:focus-visible { color: var(--danger); }
+
+.roles { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.roles__row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem; align-items: center; }
+.roles__row .input { max-inline-size: none; }
+@media (max-width: 640px) { .roles__row { grid-template-columns: 1fr auto; } .roles__row .input:nth-child(2) { grid-row: 2; } }
+
+.btn--icon { padding-inline: 0.7rem; font-size: 1.1rem; line-height: 1; }
+.btn--link { border: 0; background: none; color: var(--primary); padding-inline: 0; text-decoration: underline; }
+a.btn { text-decoration: none; display: inline-block; }
+.check { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+.badge { background: #fff4e5; color: #8a4b00; border-radius: 999px; padding-block: 0.1rem; padding-inline: 0.6rem; font-size: 0.85rem; }
+.plain-list { margin: 0; padding-inline-start: 1.2rem; }
+.form-actions { border-block-start: 1px solid var(--border); padding-block-start: 1rem; }
+
+.field > .btn { align-self: flex-start; }
