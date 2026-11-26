@@ -91,6 +91,15 @@ describe('ranked results', () => {
     await screen.findByText('מוצגות 2 מתוך 4 המשרות המובילות (נמצאו 57 משרות בסך הכול)');
   });
 
+  it('offers a CSV export link that follows the filters', async () => {
+    setup();
+    await card('Senior Full Stack Engineer');
+    const link = screen.getByRole('link', { name: t('results.exportCsv') });
+    expect(link).toHaveAttribute('href', '/api/search/s1/export.csv');
+    fireEvent.change(screen.getByLabelText(t('filters.source')), { target: { value: 'adzuna' } });
+    expect(link).toHaveAttribute('href', '/api/search/s1/export.csv?source=adzuna');
+  });
+
   it('shows a Hebrew error if saving a mark fails', async () => {
     setup({}, 500);
     fireEvent.click(within(await card('Senior Full Stack Engineer')).getByRole('button', { name: `☆ ${t('results.save')}` }));

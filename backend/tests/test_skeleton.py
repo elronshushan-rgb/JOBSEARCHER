@@ -10,7 +10,7 @@ from app.i18n import t
 def test_health(client: TestClient) -> None:
     r = client.get("/api/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "llm_configured": False}
+    assert r.json() == {"status": "ok", "llm_configured": False, "schema_ok": True}
 
 
 def test_i18n_lookup_and_params() -> None:

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { t } from '../i18n';
 import { api, ApiError, type ResumeInfo } from '../api/client';
 import Dropzone from '../components/Dropzone';
@@ -9,6 +9,7 @@ import Spinner from '../components/Spinner';
 
 export default function UploadPage() {
   const navigate = useNavigate();
+  const justDeleted = (useLocation().state as { deleted?: boolean } | null)?.deleted === true;
   const [clientError, setClientError] = useState<string | null>(null);
   const [uploaded, setUploaded] = useState<ResumeInfo | null>(null);
 
@@ -24,6 +25,7 @@ export default function UploadPage() {
   return (
     <section className="card stack">
       <h2>{t('upload.heading')}</h2>
+      {justDeleted && !uploaded && <Alert kind="success">{t('data.deleted')}</Alert>}
       <p className="muted">{t('upload.intro')}</p>
 
       {uploaded ? (

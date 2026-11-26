@@ -143,7 +143,41 @@ const json = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+export interface Health {
+  status: string;
+  llm_configured: boolean;
+  schema_ok: boolean;
+}
+
+export interface ExportFilters {
+  source: string;
+  location: string;
+  minScore: number;
+  maxAgeDays: number;
+  savedOnly: boolean;
+  showNotRelevant: boolean;
+}
+
+/** CSV download URL for a search, with the same filters the results screen applies. */
+export function exportCsvUrl(searchId: string, f: ExportFilters): string {
+  const q = new URLSearchParams();
+  if (f.source) q.set('source', f.source);
+  if (f.location) q.set('location', f.location);
+  if (f.minScore) q.set('min_score', String(f.minScore));
+  if (f.maxAgeDays) q.set('max_age_days', String(f.maxAgeDays));
+  if (f.savedOnly) q.set('saved_only', 'true');
+  if (f.showNotRelevant) q.set('include_not_relevant', 'true');
+  const qs = q.toString();
+  return `/api/search/${encodeURIComponent(searchId)}/export.csv${qs ? `?${qs}` : ''}`;
+}
+
 export const api = {
+  health(): Promise<Health> {
+    return request<Health>('/health');
+  },
+  deleteAllData(): Promise<void> {
+    return request<void>('/data', { method: 'DELETE' });
+  },
   uploadResume(file: File): Promise<ResumeInfo> {
     const form = new FormData();
     form.append('file', file);

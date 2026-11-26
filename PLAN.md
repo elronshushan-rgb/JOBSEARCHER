@@ -1,6 +1,7 @@
 # PLAN — Resume-Based Job Matching Web App
 
-Status: **DRAFT, awaiting final approval.**
+Status: **Implemented (phases 1–7).** Deviations from the original plan are noted inline;
+source decisions are recorded in `docs/sources/`.
 
 Decisions confirmed: first source = **JSearch** (RapidAPI); keys available for Anthropic,
 RapidAPI and Adzuna; **single local user, no auth**; startup via **both** `make dev` and

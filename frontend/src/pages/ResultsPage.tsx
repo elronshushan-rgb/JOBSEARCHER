@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { t } from '../i18n';
-import { api, ApiError, type JobMark, type SearchResponse } from '../api/client';
+import { api, ApiError, exportCsvUrl, type JobMark, type SearchResponse } from '../api/client';
 import Alert from '../components/Alert';
 import Spinner from '../components/Spinner';
 import JobCard from '../components/JobCard';
@@ -160,11 +160,18 @@ export default function ResultsPage() {
     <section className="card stack">
       <div className="row row--between">
         <h2>{t('results.heading')}</h2>
-        {canSearch && (
-          <button type="button" className="btn btn--primary" onClick={() => start.mutate()}>
-            {data ? t('results.newSearch') : t('results.startSearch')}
-          </button>
-        )}
+        <div className="row">
+          {data?.status === 'done' && data.jobs.length > 0 && !running && (
+            <a className="btn" href={exportCsvUrl(data.id, filters)} download title={t('results.exportHint')}>
+              {t('results.exportCsv')}
+            </a>
+          )}
+          {canSearch && (
+            <button type="button" className="btn btn--primary" onClick={() => start.mutate()}>
+              {data ? t('results.newSearch') : t('results.startSearch')}
+            </button>
+          )}
+        </div>
       </div>
       {body}
       {data && data.search_links.length > 0 && !running && <SearchLinks links={data.search_links} />}
