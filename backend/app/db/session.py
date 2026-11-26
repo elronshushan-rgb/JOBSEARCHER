@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -47,3 +49,6 @@ def get_session() -> Iterator[Session]:
     assert _SessionLocal is not None
     with _SessionLocal() as session:
         yield session
+
+
+DbSession = Annotated[Session, Depends(get_session)]

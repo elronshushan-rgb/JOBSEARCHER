@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health
+from app.api import health, resume
 from app.db.session import init_db
 from app.errors import register_error_handlers
 from app.logging_conf import configure_logging
@@ -34,6 +34,7 @@ def create_app() -> FastAPI:
     )
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
+    app.include_router(resume.router, prefix="/api")
     return app
 
 

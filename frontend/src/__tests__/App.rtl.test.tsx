@@ -1,9 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { screen } from '@testing-library/react';
 import App from '../App';
-import { routerFuture } from '../router';
+import { renderWithProviders } from '../test-utils';
 import { t } from '../i18n';
 import he from '../i18n/he.json';
 
@@ -17,11 +16,7 @@ describe('RTL Hebrew shell', () => {
   });
 
   it('renders Hebrew strings from the translation file', () => {
-    render(
-      <MemoryRouter initialEntries={['/upload']} future={routerFuture}>
-        <App />
-      </MemoryRouter>,
-    );
+    renderWithProviders(<App />, { route: '/upload' });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(t('app.title'));
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(t('upload.heading'));
     expect(screen.getByRole('link', { name: t('nav.results') })).toBeInTheDocument();
@@ -32,6 +27,20 @@ describe('RTL Hebrew shell', () => {
     const walk = (node: unknown, path: string): void => {
       if (typeof node === 'string') {
         expect(node, path).toMatch(HEBREW);
+      } else if (node && typeof node === 'object') {
+        for (const [k, v] of Object.entries(node)) walk(v, `${path}.${k}`);
+      }
+    };
+    walk(he, 'he');
+  });
+
+  it('every UI string starts with a Hebrew letter (first strong char sets paragraph direction)', () => {
+    // A string whose first strong character is Latin renders LTR inside dir="auto"/<bdi>
+    // and confuses plain-text consumers; keep Hebrew first and embed Latin terms later.
+    const firstStrong = /[A-Za-z\u05D0-\u05EA]/;
+    const walk = (node: unknown, path: string): void => {
+      if (typeof node === 'string') {
+        expect(node.match(firstStrong)?.[0], path).toMatch(HEBREW);
       } else if (node && typeof node === 'object') {
         for (const [k, v] of Object.entries(node)) walk(v, `${path}.${k}`);
       }

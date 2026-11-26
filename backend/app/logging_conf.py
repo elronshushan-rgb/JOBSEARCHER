@@ -11,6 +11,15 @@ import logging
 
 MAX_LOG_MESSAGE_CHARS = 500
 
+# Third-party loggers that emit document content at DEBUG level (pdfminer logs every
+# decoded glyph). Pinned to WARNING regardless of LOG_LEVEL.
+CONTENT_LEAKING_LOGGERS = ("pdfminer", "pdfplumber", "docx", "PIL")
+
+
+def silence_content_loggers() -> None:
+    for name in CONTENT_LEAKING_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
+
 
 class RedactingFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
@@ -28,3 +37,4 @@ def configure_logging(level: str = "INFO") -> None:
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level.upper())
+    silence_content_loggers()
